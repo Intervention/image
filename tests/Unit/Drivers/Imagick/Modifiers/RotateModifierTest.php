@@ -45,15 +45,23 @@ final class RotateModifierTest extends ImagickTestCase
     {
         $image = $this->readTestImage('animation.gif');
         $signatures = [];
+        $pages = [];
+        $backgroundColors = [];
         foreach ($image as $frame) {
             $signatures[] = $frame->native()->getImageSignature();
+            $pages[] = $frame->native()->getImagePage();
+            $backgroundColors[] = $frame->native()->getImageBackgroundColor()->getColorAsString();
         }
 
         $image->modify(new RotateModifier(-360, 'ff0000'));
 
         foreach ($image as $index => $frame) {
             $this->assertEquals($signatures[$index], $frame->native()->getImageSignature());
-            $this->assertEquals(['width' => 0, 'height' => 0, 'x' => 0, 'y' => 0], $frame->native()->getImagePage());
+            $this->assertEquals($pages[$index], $frame->native()->getImagePage());
+            $this->assertEquals(
+                $backgroundColors[$index],
+                $frame->native()->getImageBackgroundColor()->getColorAsString(),
+            );
         }
     }
 }

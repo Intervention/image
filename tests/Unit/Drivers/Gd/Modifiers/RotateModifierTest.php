@@ -242,6 +242,7 @@ final class RotateModifierTest extends GdTestCase
     {
         $image = $this->readTestImage('circle.png');
         $native = $image->core()->native();
+        $transparentColor = imagecolortransparent($native);
         $image->modify(new RotateModifier(360, 'ffffff00'));
         $this->assertSame($native, $image->core()->native());
         $this->assertTransparency($image->colorAt(0, 0));
@@ -249,14 +250,17 @@ final class RotateModifierTest extends GdTestCase
             $this->readTestImage('circle.png')->colorAt(25, 25)->toHex(),
             $image->colorAt(25, 25)->toHex(),
         );
-        $this->assertNotEquals(-1, imagecolortransparent($image->core()->native()));
+        $this->assertSame($transparentColor, imagecolortransparent($image->core()->native()));
     }
 
-    public function testRotateZeroDegreesRemovesTransparentColorWithOpaqueBackground(): void
+    public function testRotateZeroDegreesKeepsTransparentColorUnchanged(): void
     {
         $image = $this->readTestImage('cats.gif');
-        $this->assertNotEquals(-1, imagecolortransparent($image->core()->native()));
+        $native = $image->core()->native();
+        $transparentColor = imagecolortransparent($native);
+        $this->assertNotEquals(-1, $transparentColor);
         $image->modify(new RotateModifier(0, 'fff'));
-        $this->assertEquals(-1, imagecolortransparent($image->core()->native()));
+        $this->assertSame($native, $image->core()->native());
+        $this->assertSame($transparentColor, imagecolortransparent($image->core()->native()));
     }
 }

@@ -34,6 +34,10 @@ class RotateModifier extends GenericRotateModifier implements SpecializedInterfa
      */
     public function apply(ImageInterface $image): ImageInterface
     {
+        if ($this->rotationAngle() === 0.0) {
+            return $image;
+        }
+
         $background = $this->backgroundColor();
 
         foreach ($image as $frame) {
@@ -60,21 +64,13 @@ class RotateModifier extends GenericRotateModifier implements SpecializedInterfa
             throw new ModifierException('Failed to normalize background color to RGB color space');
         }
 
-        if ($this->isNoOp($frame->native(), $background)) {
-            $this->resetFrame($frame->native(), $background);
-
-            return;
-        }
-
         // remove a possible transparent color, libgd fills its pixels with the
         // background color when rotating and imagecopy() would skip them
         $source = $this->withoutTransparentColor($frame->native(), $background);
 
         // rotate against background color, so the new areas match the edges of
-        // the rotated image, the bundled GD of PHP turns pixels of the transparent
-        // color opaque black when rotating by 0 degrees, so the source image is
-        // used directly in this case
-        $rotated = $this->rotationAngle() === 0.0 ? $source : imagerotate(
+        // the rotated image
+        $rotated = imagerotate(
             $source,
             $this->rotationAngle() * -1,
             (new ColorProcessor())->export($background),
@@ -106,32 +102,6 @@ class RotateModifier extends GenericRotateModifier implements SpecializedInterfa
         imagealphablending($modified, true);
 
         $frame->setNative($modified);
-    }
-
-    /**
-     * Determine if rotating the given image by the current angle leaves its
-     * pixels untouched, so the costly rotation on a new canvas can be skipped.
-     *
-     * Only the frame settings of the new canvas (see Cloner::cloneEmpty()) are
-     * applied then. This requires a truecolor image and is not possible if an
-     * existing transparent color would have to be removed, as GD can not unset
-     * it.
-     */
-    private function isNoOp(GdImage $gd, RgbColor $background): bool
-    {
-        if ($this->rotationAngle() !== 0.0) {
-            return false;
-        }
-
-        if (!imageistruecolor($gd)) {
-            return false;
-        }
-
-        if (!$background->isClear() && imagecolortransparent($gd) !== -1) {
-            return false;
-        }
-
-        return true;
     }
 
     /**
@@ -168,21 +138,5 @@ class RotateModifier extends GenericRotateModifier implements SpecializedInterfa
         imagecopy($converted, $gd, 0, 0, 0, 0, $width, $height);
 
         return $converted;
-    }
-
-    /**
-     * Apply the same frame settings to the given image as a rotation would do
-     * by placing the result on a new canvas.
-     *
-     * @throws DriverException
-     */
-    private function resetFrame(GdImage $gd, RgbColor $background): void
-    {
-        imagealphablending($gd, true);
-        imagesavealpha($gd, true);
-
-        if ($background->isClear()) {
-            imagecolortransparent($gd, (new ColorProcessor())->export($background));
-        }
     }
 }

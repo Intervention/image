@@ -17,7 +17,10 @@ class StringColorDecoder extends AbstractDecoder implements DecoderInterface
         '(?P<c>[0-9\.]+%?)((, ?)| )' .
         '(?P<m>[0-9\.]+%?)((, ?)| )' .
         '(?P<y>[0-9\.]+%?)((, ?)| )' .
-        '(?P<k>[0-9\.]+%?)\)$/i';
+        '(?P<k>[0-9\.]+%?)' .
+        '(?:(?:(?: ?\/ ?)|(?:[, ]) ?)' .
+        '(?<a>(?:0\.[0-9]+)|1\.0|\.[0-9]+|[0-9]{1,3}%|1|0))?' .
+        '\)$/i';
 
     /**
      * {@inheritdoc}
@@ -51,6 +54,14 @@ class StringColorDecoder extends AbstractDecoder implements DecoderInterface
         $values = array_map(function (string $value): int {
             return intval(round(floatval(trim(str_replace('%', '', $value)))));
         }, [$matches['c'], $matches['m'], $matches['y'], $matches['k']]);
+
+        // alpha value
+        if (array_key_exists('a', $matches)) {
+            $values[] = match (strpos($matches['a'], '%')) {
+                false => floatval(trim($matches['a'])),
+                default => floatval(trim(str_replace('%', '', $matches['a']))) / 100,
+            };
+        }
 
         return new Color(...$values);
     }

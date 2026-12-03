@@ -19,17 +19,17 @@ class RotateModifier extends GenericRotateModifier implements SpecializedInterfa
      */
     public function apply(ImageInterface $image): ImageInterface
     {
+        if ($this->rotationAngle() === 0.0) {
+            return $image;
+        }
+
         $background = $this->driver()
             ->colorProcessor($image)
             ->export($this->backgroundColor());
 
         foreach ($image as $frame) {
             try {
-                // rotating by 0° results in an identical copy of the image, so
-                // only the background color is set like rotateImage() would do.
-                $result = $this->rotationAngle() === 0.0
-                    ? $frame->native()->setImageBackgroundColor($background)
-                    : $frame->native()->rotateImage($background, $this->rotationAngle());
+                $result = $frame->native()->rotateImage($background, $this->rotationAngle());
 
                 if ($result === false) {
                     throw new ModifierException(

@@ -98,9 +98,9 @@ class Colorspace extends AbstractColorspace
     {
         try {
             return new Color(
-                (int) (255 * (1 - $color->cyan()->normalized()) * (1 - $color->key()->normalized())),
-                (int) (255 * (1 - $color->magenta()->normalized()) * (1 - $color->key()->normalized())),
-                (int) (255 * (1 - $color->yellow()->normalized()) * (1 - $color->key()->normalized())),
+                (int) round(255 * (1 - $color->cyan()->normalized()) * (1 - $color->key()->normalized())),
+                (int) round(255 * (1 - $color->magenta()->normalized()) * (1 - $color->key()->normalized())),
+                (int) round(255 * (1 - $color->yellow()->normalized()) * (1 - $color->key()->normalized())),
                 $color->alpha()->normalized(),
             );
         } catch (InvalidArgumentException $e) {

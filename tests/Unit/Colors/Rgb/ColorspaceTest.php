@@ -56,9 +56,21 @@ final class ColorspaceTest extends BaseTestCase
 
         $result = $colorspace->importColor(new CmykColor(0, 0, 0, 50));
         $this->assertInstanceOf(RgbColor::class, $result);
-        $this->assertEquals(127, $result->channel(Red::class)->value());
-        $this->assertEquals(127, $result->channel(Green::class)->value());
-        $this->assertEquals(127, $result->channel(Blue::class)->value());
+        $this->assertEquals(128, $result->channel(Red::class)->value());
+        $this->assertEquals(128, $result->channel(Green::class)->value());
+        $this->assertEquals(128, $result->channel(Blue::class)->value());
+
+        $result = $colorspace->importColor(new CmykColor(0, 0, 0, 80));
+        $this->assertInstanceOf(RgbColor::class, $result);
+        $this->assertEquals(51, $result->channel(Red::class)->value());
+        $this->assertEquals(51, $result->channel(Green::class)->value());
+        $this->assertEquals(51, $result->channel(Blue::class)->value());
+
+        $result = $colorspace->importColor(new CmykColor(0, 73, 100, 0));
+        $this->assertInstanceOf(RgbColor::class, $result);
+        $this->assertEquals(255, $result->channel(Red::class)->value());
+        $this->assertEquals(69, $result->channel(Green::class)->value());
+        $this->assertEquals(0, $result->channel(Blue::class)->value());
     }
 
     public function testImportHsvColor(): void

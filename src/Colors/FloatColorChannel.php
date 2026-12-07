@@ -9,6 +9,11 @@ use Intervention\Image\Exceptions\InvalidArgumentException;
 abstract class FloatColorChannel extends AbstractColorChannel
 {
     /**
+     * Number of decimal places used for the string output of the channel value.
+     */
+    public const int STRING_PRECISION = 3;
+
+    /**
      * @throws InvalidArgumentException
      */
     final public function __construct(float $value)
@@ -42,5 +47,21 @@ abstract class FloatColorChannel extends AbstractColorChannel
     public function value(): float
     {
         return (float) $this->value;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * Values are rounded to a fixed number of decimal places and are never
+     * formatted in exponent notation. Trailing zeros are removed.
+     *
+     * @see ColorChannelInterface::toString()
+     */
+    public function toString(): string
+    {
+        $formatted = rtrim(rtrim(number_format($this->value(), static::STRING_PRECISION, '.', ''), '0'), '.');
+
+        // avoid negative zero for values that round to zero
+        return $formatted === '-0' ? '0' : $formatted;
     }
 }

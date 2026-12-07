@@ -6,6 +6,7 @@ namespace Intervention\Image\Encoders;
 
 use Error;
 use Intervention\Image\Drivers\AbstractEncoder;
+use Intervention\Image\Exceptions\InvalidArgumentException;
 use Intervention\Image\Exceptions\NotSupportedException;
 use Intervention\Image\Interfaces\EncodedImageInterface;
 use Intervention\Image\Interfaces\EncoderInterface;
@@ -37,6 +38,7 @@ class MediaTypeEncoder extends AbstractEncoder
      * @see EncoderInterface::encode()
      *
      * @throws NotSupportedException
+     * @throws InvalidArgumentException
      */
     public function encode(ImageInterface $image): EncodedImageInterface
     {
@@ -51,6 +53,7 @@ class MediaTypeEncoder extends AbstractEncoder
      * Return new encoder by given media (MIME) type.
      *
      * @throws NotSupportedException
+     * @throws InvalidArgumentException
      */
     protected function encoderByMediaType(string|MediaType $mediaType): EncoderInterface
     {

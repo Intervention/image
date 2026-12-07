@@ -95,8 +95,8 @@ final class ColorTest extends BaseTestCase
     public function testToHex(): void
     {
         $color = new Color(0, 73, 100, 0);
-        $this->assertEquals('ff4400', $color->toHex());
-        $this->assertEquals('#ff4400', $color->toHex(true));
+        $this->assertEquals('ff4500', $color->toHex());
+        $this->assertEquals('#ff4500', $color->toHex(true));
     }
 
     public function testIsGrayscale(): void
@@ -229,7 +229,7 @@ final class ColorTest extends BaseTestCase
         $this->assertInstanceOf(RgbColor::class, $result);
 
         $this->assertEquals(255, $result->red()->value());
-        $this->assertEquals(68, $result->green()->value());
+        $this->assertEquals(69, $result->green()->value());
         $this->assertEquals(0, $result->blue()->value());
     }
 

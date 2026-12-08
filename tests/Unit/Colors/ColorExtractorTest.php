@@ -6,6 +6,8 @@ namespace Intervention\Image\Tests\Unit\Colors;
 
 use Intervention\Image\Analyzers\PopularPaletteAnalyzer;
 use Intervention\Image\Colors\ColorExtractor;
+use Intervention\Image\Colors\Theme;
+use Intervention\Image\Colors\Themes\Monochromatic\Theme as MonochromaticTheme;
 use Intervention\Image\Colors\Themes\VibrantMuted\Definition;
 use Intervention\Image\Interfaces\ColorInterface;
 use Intervention\Image\Interfaces\DriverInterface;
@@ -87,5 +89,21 @@ class ColorExtractorTest extends BaseTestCase
         $reordered = (new Definition())->themeColors($palette->sortByPresence());
 
         $this->assertEquals($theme->toPalette()->toArray(), $reordered->toPalette()->toArray());
+    }
+
+    #[DataProviderExternal(DriverProvider::class, 'drivers')]
+    public function testMonochromaticTheme(DriverInterface $driver): void
+    {
+        $image = Resource::create('apple.jpg')->imageObject($driver);
+        $extractor = new ColorExtractor($image);
+        $result = $extractor->theme(Theme::MONOCHROMATIC);
+        $this->assertInstanceOf(MonochromaticTheme::class, $result);
+        $this->assertCount(6, $result->toPalette());
+        $this->assertNotNull($result->base);
+        $this->assertNotNull($result->dark);
+        $this->assertNotNull($result->darker);
+        $this->assertNotNull($result->light);
+        $this->assertNotNull($result->lighter);
+        $this->assertNotNull($result->accent);
     }
 }

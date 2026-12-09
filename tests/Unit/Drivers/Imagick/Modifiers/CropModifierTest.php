@@ -6,10 +6,11 @@ namespace Intervention\Image\Tests\Unit\Drivers\Imagick\Modifiers;
 
 use Intervention\Image\Alignment;
 use Intervention\Image\Colors\Cmyk\Colorspace as Cmyk;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Intervention\Image\Colors\Profile;
 use Intervention\Image\Modifiers\CropModifier;
 use Intervention\Image\Tests\ImagickTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('imagick')]
 #[CoversClass(\Intervention\Image\Modifiers\CropModifier::class)]
@@ -68,6 +69,31 @@ final class CropModifierTest extends ImagickTestCase
         $image = $image->modify(new CropModifier(800, 100, -10, -10, 'ff0000'));
         $this->assertEquals(300, round($image->resolution()->perInch()->x()));
         $this->assertEquals($units, $image->core()->native()->getImageUnits());
+    }
+
+    public function testCropPreservesIccProfile(): void
+    {
+        $profile = (string) $this->readTestImage('test.jpg')->profile();
+        $image = $this->createTestImage(8, 6)->setProfile(new Profile($profile));
+
+        $image->crop(4, 3, 2, 1);
+
+        $this->assertSame($profile, (string) $image->profile());
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(2, 1));
+    }
+
+    public function testCropIgnoresInvalidIccProfile(): void
+    {
+        $image = $this->createTestImage(8, 6);
+        // Inject malformed metadata without using the validating profile modifier.
+        $image->core()->native()->setImageProfile('icc', str_repeat('x', 128));
+
+        $image->crop(4, 3, 2, 1);
+
+        $this->assertSame(4, $image->width());
+        $this->assertSame(3, $image->height());
+        $this->assertEmpty($image->core()->native()->getImageProfiles('icc'));
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(2, 1));
     }
 
     public function testHalfTransparent(): void

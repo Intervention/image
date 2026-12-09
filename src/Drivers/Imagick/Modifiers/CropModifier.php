@@ -104,6 +104,16 @@ class CropModifier extends GenericCropModifier implements SpecializedInterface
                 // place original frame content onto prepared frame canvas
                 $canvas->compositeImage($frame->native(), Imagick::COMPOSITE_DEFAULT, ...$position);
 
+                $profile = $frame->native()->getImageProfiles('icc')['icc'] ?? null;
+                if ($profile !== null) {
+                    try {
+                        $canvas->profileImage('icc', $profile);
+                    } catch (ImagickException) {
+                        // Keep the crop usable if Imagick rejects the source profile.
+                        $canvas->profileImage('icc', null);
+                    }
+                }
+
                 // add newly built frame to container imagick
                 $imagick->addImage($canvas);
                 $canvas->clear();

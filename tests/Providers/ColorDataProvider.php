@@ -212,6 +212,8 @@ class ColorDataProvider
         yield [['hsl(360deg 100 50/0)'], [360, 100, 50, 0]];
         yield [['hsl(180deg 100% 50%/0%)'], [180, 100, 50, 0]];
         yield [['hsl(180deg, 100%, 50%, 20%)'], [180, 100, 50, 51]];
+        yield [['hsl(210.6 50% 40.5%)'], [211, 50, 41, 255]];
+        yield [['hsl(0.4, 99.9%, 49.5%)'], [0, 100, 50, 255]];
     }
 
     public static function hsvArray(): Generator
@@ -255,6 +257,8 @@ class ColorDataProvider
         yield [['hsv (360 100 50 / .2)'], [360, 100, 50, 51]];
         yield [['hsv(0deg,0,0)'], [0, 0, 0, 255]];
         yield [['hsv (360deg 100 50 / .2)'], [360, 100, 50, 51]];
+        yield [['hsv(120.8deg 33.7% 66.6%)'], [121, 34, 67, 255]];
+        yield [['hsv(359.6, 99.5%, 0.4%)'], [360, 100, 0, 255]];
     }
 
     public static function oklabArray(): Generator

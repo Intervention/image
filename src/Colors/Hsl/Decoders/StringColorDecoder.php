@@ -53,10 +53,10 @@ class StringColorDecoder extends AbstractDecoder implements DecoderInterface
             throw new InvalidArgumentException('Invalid hsl() color syntax "' . $input . '"');
         }
 
-        $values = array_map(fn(string $value): int => match (strpos($value, '%')) {
-            false => intval(trim($value)),
-            default => intval(trim(str_replace('%', '', $value))),
-        }, [$matches['h'], $matches['s'], $matches['l']]);
+        $values = array_map(
+            fn(string $value): int => intval(round(floatval(trim(str_replace('%', '', $value))))),
+            [$matches['h'], $matches['s'], $matches['l']],
+        );
 
         // alpha value
         if (array_key_exists('a', $matches)) {

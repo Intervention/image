@@ -26,6 +26,13 @@ class StripMetaModifier implements ModifierInterface, SpecializedInterface
     private const array PRESERVED_PROPERTY_PREFIXES = ['png:', 'jpeg:', 'hdrgm:'];
 
     /**
+     * Longest property name looked up in the "%[*]" format. It is the longest
+     * keyword the png specification allows for a text chunk, which is where
+     * properties starting with "[" come from.
+     */
+    private const int MAX_LISTED_PROPERTY_NAME_LENGTH = 79;
+
+    /**
      * {@inheritdoc}
      *
      * @see Intervention\Image\Interfaces\ModifierInterface::apply()
@@ -81,10 +88,13 @@ class StripMetaModifier implements ModifierInterface, SpecializedInterface
      * instead sets a "png:exclude-chunk" artifact to keep the png
      * encoder from writing it back. That artifact also discards the
      * icc profile, because the png encoder skips every profile as
-     * soon as the text chunks are excluded. We drop the artifact and
-     * clear the property cache instead, so that the meta data is
+     * soon as the text chunks are excluded. We clear the property
+     * cache and drop the artifact instead, so that the meta data is
      * really gone for every encoder and the icc profile can be
-     * restored.
+     * restored. If a property cannot be cleared, the artifact stays.
+     * The png encoder then writes none of the chunks it lists, the
+     * icc profile and the resolution among them, and not that
+     * property either.
      *
      * @throws ModifierException
      */
@@ -107,8 +117,9 @@ class StripMetaModifier implements ModifierInterface, SpecializedInterface
         }
 
         try {
-            $this->removeArtifactIfPresent($imagick, 'png:exclude-chunk');
-            $this->purgeMetadataProperties($imagick);
+            if ($this->purgeMetadataProperties($imagick)) {
+                $this->removeArtifactIfPresent($imagick, 'png:exclude-chunk');
+            }
         } catch (ImagickException $e) {
             throw new ModifierException(
                 'Failed to apply ' . self::class . ', unable to clear image properties',
@@ -145,11 +156,12 @@ class StripMetaModifier implements ModifierInterface, SpecializedInterface
     }
 
     /**
-     * Remove all meta data properties of the given image.
+     * Remove all meta data properties of the given image and return whether
+     * every one of them could be removed.
      *
      * @throws ImagickException
      */
-    private function purgeMetadataProperties(Imagick $imagick): void
+    private function purgeMetadataProperties(Imagick $imagick): bool
     {
         foreach ($this->propertyNames($imagick) as $property) {
             $this->deletePropertyUnlessPreserved($imagick, $property);
@@ -161,12 +173,27 @@ class StripMetaModifier implements ModifierInterface, SpecializedInterface
         // the "%[*]" format. That format builds a string of every property and
         // its value, which is why it only runs once the properties above are
         // gone and there is almost never anything left to report.
-        foreach ($this->propertyLines($imagick) as $line) {
-            $property = $this->extractPropertyNameFromIdentifyLine($imagick, $line);
-            if (is_string($property)) {
-                $this->deletePropertyUnlessPreserved($imagick, $property);
+        $listing = (string) $imagick->identifyFormat('%[*]');
+        $length = strlen($listing);
+        $offset = 0;
+
+        // The format lists the properties sorted by name, ignoring case, so the
+        // ones starting with "[" come before the preserved ones that are left.
+        // The walk stops at the first entry that does not start with "[" and
+        // never looks up a preserved property. A line starting with "[" after
+        // that point is not resolved either way, whether it is a property or a
+        // preserved value that reads like one.
+        while ($offset < $length && $listing[$offset] === '[') {
+            $next = $this->purgeListingEntry($imagick, $listing, $offset);
+
+            if ($next === null) {
+                return false;
             }
+
+            $offset = $next;
         }
+
+        return strpos($listing, "\n[", $offset) === false;
     }
 
     /**
@@ -191,23 +218,6 @@ class StripMetaModifier implements ModifierInterface, SpecializedInterface
     private function propertyNames(Imagick $imagick): array
     {
         return $imagick->getImageProperties('*', false);
-    }
-
-    /**
-     * Return one "%[*]" entry per line.
-     *
-     * @throws ImagickException
-     * @return array<string>
-     */
-    private function propertyLines(Imagick $imagick): array
-    {
-        $output = (string) $imagick->identifyFormat('%[*]');
-
-        if ($output === '') {
-            return [];
-        }
-
-        return array_filter(explode("\n", $output), static fn(string $line): bool => $line !== '');
     }
 
     /**
@@ -240,50 +250,41 @@ class StripMetaModifier implements ModifierInterface, SpecializedInterface
     }
 
     /**
-     * Resolve an identifyFormat("%[*]") line back to the property name.
+     * Delete the property of the "%[*]" entry at the given offset, whose name
+     * starts with "[", and return the offset of the next entry. Return null if
+     * the entry cannot be resolved to a property.
+     *
+     * An entry is "name=value\n", where the name may contain "=" and the value
+     * may contain "=" and "\n". The separator is searched from the left and no
+     * further than the longest name, then the value is skipped as a whole. A
+     * shorter name found on the way would be a property listed and deleted
+     * before this entry, so the first one found is the name of this entry. The
+     * work depends on the length of the name only, never on the value.
      *
      * @throws ImagickException
      */
-    private function extractPropertyNameFromIdentifyLine(Imagick $imagick, string $line): ?string
+    private function purgeListingEntry(Imagick $imagick, string $listing, int $offset): ?int
     {
-        if ($line === '' || $line[0] === '=') {
-            return null;
-        }
+        for (
+            $separator = strpos($listing, '=', $offset + 1);
+            $separator !== false && $separator - $offset <= self::MAX_LISTED_PROPERTY_NAME_LENGTH;
+            $separator = strpos($listing, '=', $separator + 1)
+        ) {
+            $property = substr($listing, $offset, $separator - $offset);
+            $value = $imagick->getImageProperty($property);
 
-        for ($position = strlen($line) - 1; $position > 0; $position--) {
-            if ($line[$position] !== '=') {
+            // @phpstan-ignore identical.alwaysFalse
+            if ($value === false) {
                 continue;
             }
 
-            $property = substr($line, 0, $position);
-            if ($this->lineMatchesProperty($imagick, $line, $property)) {
-                return $property;
+            if (substr($listing, $separator + 1, strlen($value) + 1) === $value . "\n") {
+                $imagick->deleteImageProperty($property);
+
+                return $separator + 1 + strlen($value) + 1;
             }
         }
 
         return null;
-    }
-
-    /**
-     * Check whether a "%[*]" output line belongs to the given property name.
-     *
-     * @throws ImagickException
-     */
-    private function lineMatchesProperty(Imagick $imagick, string $line, string $property): bool
-    {
-        $value = $imagick->getImageProperty($property);
-
-        // @phpstan-ignore identical.alwaysFalse
-        if ($value === false) {
-            return false;
-        }
-
-        $serialized = $property . '=' . $value;
-
-        if ($line === $serialized) {
-            return true;
-        }
-
-        return $line === explode("\n", $serialized, 2)[0];
     }
 }

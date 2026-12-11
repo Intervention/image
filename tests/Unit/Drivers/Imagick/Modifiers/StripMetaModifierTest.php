@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Intervention\Image\Tests\Unit\Drivers\Imagick\Modifiers;
 
+use Generator;
 use Imagick;
 use Intervention\Image\Drivers\Imagick\Modifiers\StripMetaModifier;
 use Intervention\Image\Encoders\JpegEncoder;
@@ -11,6 +12,7 @@ use Intervention\Image\Encoders\PngEncoder;
 use Intervention\Image\Format;
 use Intervention\Image\Interfaces\EncodedImageInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Intervention\Image\Tests\ImagickTestCase;
 
@@ -178,6 +180,97 @@ final class StripMetaModifierTest extends ImagickTestCase
         $result = $this->decodeAgain($image->encode(new PngEncoder()));
 
         $this->assertFalse($result->getImageProperty('[x=y'), 'Encoded png carries hidden meta data');
+    }
+
+    public function testApplyRemovesHiddenMetaDataWithValueReadingLikeAnotherEntry(): void
+    {
+        $image = $this->readTestImage('test.jpg');
+        $image->core()->native()->setImageProperty('[a', "1\n[b=2");
+        $image->core()->native()->setImageProperty('[b', '2');
+
+        $image->modify(new StripMetaModifier());
+
+        $result = $this->decodeAgain($image->encode(new PngEncoder()));
+
+        $this->assertFalse($result->getImageProperty('[a'), 'Encoded png carries hidden meta data');
+        $this->assertFalse($result->getImageProperty('[b'), 'Encoded png carries hidden meta data');
+    }
+
+    public function testApplyRemovesHiddenMetaDataWithLongValueInLinearTime(): void
+    {
+        // a value made of "=" must not be searched for the end of the name,
+        // trying every "=" of it takes seconds at this size
+        $image = $this->readTestImage('test.jpg');
+        $image->core()->native()->setImageProperty('[x', str_repeat('=', 400000));
+
+        $start = hrtime(true);
+        $image->modify(new StripMetaModifier());
+        $seconds = (hrtime(true) - $start) / 1e9;
+
+        $this->assertLessThan(1, $seconds, 'Stripping took ' . round($seconds, 2) . ' seconds');
+
+        $result = $this->decodeAgain($image->encode(new PngEncoder()));
+
+        $this->assertFalse($result->getImageProperty('[x'), 'Encoded png carries hidden meta data');
+    }
+
+    /**
+     * Hidden properties that are resolved, so the icc profile must be kept.
+     */
+    public static function resolvedHiddenPropertyDataProvider(): Generator
+    {
+        yield 'empty value' => ['[x', ''];
+        yield 'value ending with a line break' => ['[x', "meta data\n"];
+        yield 'line break in name' => ["[x\ny", 'meta data'];
+        yield 'longest name' => ['[' . str_repeat('x=', 39), 'meta=data'];
+    }
+
+    #[DataProvider('resolvedHiddenPropertyDataProvider')]
+    public function testApplyRemovesHiddenMetaDataAndKeepsIccProfile(string $name, string $value): void
+    {
+        $image = $this->readTestImage('test.jpg');
+        $profile = $image->core()->native()->getImageProfiles('icc')['icc'];
+        $image->core()->native()->setImageProperty($name, $value);
+
+        $image->modify(new StripMetaModifier());
+
+        $result = $this->decodeAgain($image->encode(new PngEncoder()));
+
+        $this->assertFalse($result->getImageProperty($name), 'Encoded png carries hidden meta data');
+        $this->assertEquals($profile, $result->getImageProfiles('icc')['icc'] ?? null);
+    }
+
+    public function testApplyKeepsIccProfileWithPreservedPropertiesSharingName(): void
+    {
+        // preserved properties are never looked up, a name that is the start
+        // of another one must not be taken for it
+        $image = $this->readTestImage('test.jpg');
+        $profile = $image->core()->native()->getImageProfiles('icc')['icc'];
+        $image->core()->native()->setImageProperty('png:a', 'b=c');
+        $image->core()->native()->setImageProperty('png:a=b', "c\nd");
+
+        $image->modify(new StripMetaModifier());
+
+        $result = $this->decodeAgain($image->encode(new PngEncoder()));
+
+        $this->assertEquals($profile, $result->getImageProfiles('icc')['icc'] ?? null);
+    }
+
+    public function testApplyKeepsHiddenMetaDataWithTooLongNameOutOfEncodedPng(): void
+    {
+        // a name longer than any png keyword is not looked up, the png encoder
+        // is kept from writing it and whatever is listed after it instead
+        $name = '[' . str_repeat('x', 100);
+        $image = $this->readTestImage('test.jpg');
+        $image->core()->native()->setImageProperty($name, 'meta data');
+        $image->core()->native()->setImageProperty('[z', 'meta data');
+
+        $image->modify(new StripMetaModifier());
+
+        $result = $this->decodeAgain($image->encode(new PngEncoder()));
+
+        $this->assertFalse($result->getImageProperty($name), 'Encoded png carries hidden meta data');
+        $this->assertFalse($result->getImageProperty('[z'), 'Encoded png carries hidden meta data');
     }
 
     public function testApplyKeepsUltraHdrGainMapProfile(): void

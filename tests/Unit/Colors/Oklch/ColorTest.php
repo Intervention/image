@@ -163,6 +163,24 @@ final class ColorTest extends BaseTestCase
         $this->assertEquals('oklch(0 0.1 2)', (string) $color);
     }
 
+    public function testToStringRoundsWithoutExponentNotation(): void
+    {
+        $color = new Color(.59987080170712, 2.2359581629199E-8, 89.875562354755);
+        $this->assertEquals('oklch(0.6 0 89.876)', (string) $color);
+
+        $color = new Color(.62795536061455, .25768330773616, 29.233885192343, .5);
+        $this->assertEquals('oklch(0.628 0.258 29.234 / 0.5)', (string) $color);
+    }
+
+    public function testToStringCanBeParsed(): void
+    {
+        foreach ([[128, 128, 128, 1], [255, 255, 255, 1], [255, 0, 0, 1], [10, 200, 30, .5]] as $rgb) {
+            $string = (string) (new RgbColor(...$rgb))->toColorspace(OklchColorspace::class);
+            $this->assertStringNotContainsStringIgnoringCase('e', str_replace('oklch', '', $string));
+            $this->assertEquals($string, (string) Color::parse($string));
+        }
+    }
+
     public function testJsonSerialize(): void
     {
         $color = new Color(0, .1, 2);

@@ -148,6 +148,34 @@ final class ColorTest extends BaseTestCase
         $this->assertEquals('oklab(0 0.1 -0.2)', (string) $color);
     }
 
+    public function testToStringRoundsWithoutExponentNotation(): void
+    {
+        $color = new Color(.59987080170712, 4.8561543675163E-11, -2.2359528895066E-8);
+        $this->assertEquals('oklab(0.6 0 0)', (string) $color);
+
+        $color = new Color(.62795536061455, .22486306106597, .12584629853074, .5);
+        $this->assertEquals('oklab(0.628 0.225 0.126 / 0.5)', (string) $color);
+    }
+
+    public function testToStringFromRgb(): void
+    {
+        $gray = new RgbColor(128, 128, 128);
+        $this->assertEquals('oklab(0.6 0 0)', (string) $gray->toColorspace(OklabColorspace::class));
+        $white = new RgbColor(255, 255, 255);
+        $this->assertEquals('oklab(1 0 0)', (string) $white->toColorspace(OklabColorspace::class));
+        $black = new RgbColor(0, 0, 0);
+        $this->assertEquals('oklab(0 0 0)', (string) $black->toColorspace(OklabColorspace::class));
+    }
+
+    public function testToStringCanBeParsed(): void
+    {
+        foreach ([[128, 128, 128, 1], [255, 255, 255, 1], [255, 0, 0, 1], [10, 200, 30, .5]] as $rgb) {
+            $string = (string) (new RgbColor(...$rgb))->toColorspace(OklabColorspace::class);
+            $this->assertStringNotContainsStringIgnoringCase('e', str_replace('oklab', '', $string));
+            $this->assertEquals($string, (string) Color::parse($string));
+        }
+    }
+
     public function testJsonSerialize(): void
     {
         $color = new Color(0, .1, -0.2);

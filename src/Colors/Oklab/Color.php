@@ -141,18 +141,18 @@ class Color extends AbstractColor
         if ($this->isTransparent()) {
             return sprintf(
                 'oklab(%s %s %s / %s)',
-                $this->lightness()->value(),
-                $this->a()->value(),
-                $this->b()->value(),
+                $this->lightness()->toString(),
+                $this->a()->toString(),
+                $this->b()->toString(),
                 $this->alpha()->toString(),
             );
         }
 
         return sprintf(
             'oklab(%s %s %s)',
-            $this->lightness()->value(),
-            $this->a()->value(),
-            $this->b()->value(),
+            $this->lightness()->toString(),
+            $this->a()->toString(),
+            $this->b()->toString(),
         );
     }
 

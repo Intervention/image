@@ -46,6 +46,16 @@ final class ChannelTest extends BaseTestCase
         $this->assertEquals("1", (string) $channel);
     }
 
+    public function testToStringPrecision(): void
+    {
+        $this->assertEquals('0.6', (new Lightness(.59987080170712))->toString());
+        $this->assertEquals('0.123', (new Lightness(.1234))->toString());
+        $this->assertEquals('0', (new A(4.8561543675163E-11))->toString());
+        $this->assertEquals('0', (new A(-4.8561543675163E-11))->toString());
+        $this->assertEquals('-0.191', (new A(-.19090492892285))->toString());
+        $this->assertEquals('0', (new B(-2.2359528895066E-8))->toString());
+    }
+
     public function testValue(): void
     {
         $this->assertEquals(1, (new Lightness(1))->value());

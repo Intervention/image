@@ -352,11 +352,11 @@ final class FormatTest extends BaseTestCase
         $this->assertTrue($encoder->progressive);
     }
 
-    public function testEncoderWithFilteredOptions(): void
+    public function testEncoderWithUnavailableOptions(): void
     {
-        // Options that don't exist on the encoder should be filtered out
-        $encoder = Format::JPEG->encoder(quality: 75, nonexistent: 'value');
-        $this->assertInstanceOf(JpegEncoder::class, $encoder);
-        $this->assertEquals(75, $encoder->quality);
+        // quality is not available for GIF format
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Argument (quality) is not available in ' . GifEncoder::class);
+        Format::GIF->encoder(interlaced: true, quality: 12);
     }
 }

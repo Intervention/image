@@ -98,18 +98,26 @@ final class FileExtensionEncoderTest extends BaseTestCase
         yield [FileExtension::HEIC, HeicEncoder::class];
     }
 
-    public function testArgumentsNotSupportedByTargetEncoder(): void
+    public function testArgumentsSupportedByTargetEncoder(): void
     {
-        $encoder = $this->testEncoder(
-            'png',
-            [
-                'interlaced' => true, // is not ignored
-                'quality' => 10, // is ignored because png encoder has no quality argument
-            ],
-        );
+        $encoder = $this->testEncoder('png', ['interlaced' => true]);
 
         $this->assertInstanceOf(PngEncoder::class, $encoder);
         $this->assertTrue($encoder->interlaced);
+    }
+
+    public function testArgumentsNotSupportedByTargetEncoder(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Argument (quality) is not available in ' . PngEncoder::class);
+
+        $this->testEncoder(
+            'png',
+            [
+                'interlaced' => true,
+                'quality' => 10, // png encoder has no quality argument
+            ],
+        );
     }
 
     public function testEncoderByFileExtensionUnknown(): void

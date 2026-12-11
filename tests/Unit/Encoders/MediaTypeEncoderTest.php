@@ -15,6 +15,7 @@ use Intervention\Image\Encoders\MediaTypeEncoder;
 use Intervention\Image\Encoders\PngEncoder;
 use Intervention\Image\Encoders\TiffEncoder;
 use Intervention\Image\Encoders\WebpEncoder;
+use Intervention\Image\Exceptions\InvalidArgumentException;
 use Intervention\Image\Exceptions\NotSupportedException;
 use Intervention\Image\Interfaces\EncodedImageInterface;
 use Intervention\Image\Interfaces\EncoderInterface;
@@ -85,18 +86,26 @@ final class MediaTypeEncoderTest extends BaseTestCase
         yield [MediaType::IMAGE_HEIF, HeicEncoder::class];
     }
 
-    public function testArgumentsNotSupportedByTargetEncoder(): void
+    public function testArgumentsSupportedByTargetEncoder(): void
     {
-        $encoder = $this->testEncoder(
-            'image/png',
-            [
-                'interlaced' => true, // is not ignored
-                'quality' => 10, // is ignored because png encoder has no quality argument
-            ],
-        );
+        $encoder = $this->testEncoder('image/png', ['interlaced' => true]);
 
         $this->assertInstanceOf(PngEncoder::class, $encoder);
         $this->assertTrue($encoder->interlaced);
+    }
+
+    public function testArgumentsNotSupportedByTargetEncoder(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Argument (quality) is not available in ' . PngEncoder::class);
+
+        $this->testEncoder(
+            'image/png',
+            [
+                'interlaced' => true,
+                'quality' => 10, // png encoder has no quality argument
+            ],
+        );
     }
 
     public function testEncoderByFileExtensionUnknown(): void

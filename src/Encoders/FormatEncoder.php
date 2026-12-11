@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Intervention\Image\Encoders;
 
 use Intervention\Image\Drivers\AbstractEncoder;
+use Intervention\Image\Exceptions\InvalidArgumentException;
 use Intervention\Image\Exceptions\NotSupportedException;
 use Intervention\Image\Format;
 use Intervention\Image\Interfaces\EncodedImageInterface;
@@ -33,6 +34,7 @@ class FormatEncoder extends AbstractEncoder
      * @see EncoderInterface::encode()
      *
      * @throws NotSupportedException
+     * @throws InvalidArgumentException
      */
     public function encode(ImageInterface $image): EncodedImageInterface
     {

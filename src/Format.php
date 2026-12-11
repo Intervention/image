@@ -147,6 +147,8 @@ enum Format
 
     /**
      * Create an encoder instance with given options that matches the format.
+     *
+     * @throws InvalidArgumentException
      */
     public function encoder(mixed ...$options): EncoderInterface
     {
@@ -176,12 +178,14 @@ enum Format
             );
         }
 
-        // filter out unavailable options of target encoder
-        $options = array_filter(
-            $options,
-            fn(mixed $key): bool => in_array($key, $parameters),
-            ARRAY_FILTER_USE_KEY,
-        );
+        // reject options that are not available in target encoder
+        foreach (array_keys($options) as $key) {
+            if (!in_array($key, $parameters, true)) {
+                throw new InvalidArgumentException(
+                    'Argument (' . $key . ') is not available in ' . $classname,
+                );
+            }
+        }
 
         return new $classname(...$options);
     }

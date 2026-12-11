@@ -59,7 +59,7 @@ abstract class FloatColorChannel extends AbstractColorChannel
      */
     public function toString(): string
     {
-        $formatted = (string) round($this->value(), static::STRING_PRECISION);
+        $formatted = rtrim(rtrim(number_format($this->value(), static::STRING_PRECISION, '.', ''), '0'), '.');
 
         // avoid negative zero for values that round to zero
         return $formatted === '-0' ? '0' : $formatted;

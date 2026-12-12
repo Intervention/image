@@ -18,6 +18,7 @@ use Intervention\Image\Direction;
 use Intervention\Image\Fraction;
 use Intervention\Image\Format;
 use IteratorAggregate;
+use Stringable;
 
 /**
  * @extends IteratorAggregate<FrameInterface>
@@ -71,7 +72,7 @@ interface ImageInterface extends IteratorAggregate, Countable
      *
      * @link https://image.intervention.io/v4/basics/image-output#encode--save-combined
      */
-    public function save(?string $path = null, mixed ...$options): self;
+    public function save(string|Stringable|null $path = null, mixed ...$options): self;
 
     /**
      * Apply the given modifier to the image.

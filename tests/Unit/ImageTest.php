@@ -606,6 +606,32 @@ final class ImageTest extends BaseTestCase
         }
     }
 
+    public function testSaveWithStringablePath(): void
+    {
+        $image = $this->createImage();
+        $path = sys_get_temp_dir() . '/intervention_test_' . hrtime(true) . '.png';
+        $stringablePath = new class($path) implements \Stringable {
+            public function __construct(private string $path)
+            {
+            }
+
+            public function __toString(): string
+            {
+                return $this->path;
+            }
+        };
+
+        try {
+            $result = $image->save($stringablePath);
+            $this->assertInstanceOf(ImageInterface::class, $result);
+            $this->assertFileExists($path);
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
     public function testSaveWithEmptyString(): void
     {
         $image = $this->createImage();

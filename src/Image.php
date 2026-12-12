@@ -99,6 +99,7 @@ use Intervention\Image\Modifiers\SliceAnimationModifier;
 use Intervention\Image\Modifiers\TextModifier;
 use Intervention\Image\Modifiers\TrimModifier;
 use Intervention\Image\Typography\FontFactory;
+use Stringable;
 use Throwable;
 use Traversable;
 
@@ -303,8 +304,10 @@ final class Image implements ImageInterface
      * @throws StreamException
      * @throws NotSupportedException
      */
-    public function save(?string $path = null, mixed ...$options): ImageInterface
+    public function save(string|Stringable|null $path = null, mixed ...$options): ImageInterface
     {
+        $path = $path instanceof Stringable ? (string) $path : $path;
+
         if ($path === '') {
             throw new InvalidArgumentException('Argument $path must not be an empty string');
         }

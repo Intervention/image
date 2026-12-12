@@ -69,8 +69,10 @@ class File implements FileInterface, Stringable
      * @throws FileNotWritableException
      * @throws StreamException
      */
-    public function save(string $path): void
+    public function save(string|Stringable $path): void
     {
+        $path = (string) $path;
+
         if ($path === '') {
             throw new InvalidArgumentException('Path must not be an empty string');
         }

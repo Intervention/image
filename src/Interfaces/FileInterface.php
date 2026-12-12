@@ -16,7 +16,7 @@ interface FileInterface extends Stringable
     /**
      * Save data in given path in file system.
      */
-    public function save(string $path): void;
+    public function save(string|Stringable $path): void;
 
     /**
      * Create stream resource from encoded data.

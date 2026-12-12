@@ -68,6 +68,32 @@ final class FileTest extends BaseTestCase
         }
     }
 
+    public function testSaveWithStringablePath(): void
+    {
+        $file = new File('foo');
+        $path = __DIR__ . '/stringable_file_' . strval(hrtime(true)) . '.test';
+        $stringablePath = new class($path) implements \Stringable {
+            public function __construct(private string $path)
+            {
+            }
+
+            public function __toString(): string
+            {
+                return $this->path;
+            }
+        };
+
+        try {
+            $file->save($stringablePath);
+            $this->assertFileExists($path);
+            $this->assertEquals('foo', file_get_contents($path));
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
     public function testSaveEmptyPath(): void
     {
         $file = new File('foo');

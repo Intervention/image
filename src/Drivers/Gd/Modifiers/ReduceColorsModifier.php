@@ -42,6 +42,13 @@ class ReduceColorsModifier extends GenericReduceColorsModifier implements Specia
         $height = $image->height();
         $backgroundColor = $this->backgroundColor($image);
 
+        // the background color also marks the transparent areas of the image, so opaque
+        // pixels of the same color would become transparent as well. With an alpha value
+        // just below full opacity it is left over only where nothing was copied.
+        if (!$backgroundColor->isTransparent()) {
+            $backgroundColor = $backgroundColor->withTransparency(126 / 127);
+        }
+
         if (!$backgroundColor instanceof RgbColor) {
             throw new ModifierException('Failed to convert background color to RGB color space');
         }
@@ -59,6 +66,10 @@ class ReduceColorsModifier extends GenericReduceColorsModifier implements Specia
 
             // copy original image (colors are limited automatically in the copy process)
             imagecopy($reduced, $frame->native(), 0, 0, 0, 0, $width, $height);
+
+            // turn the marked areas into fully transparent ones, gd builds with
+            // libimagequant ignore any other transparent color
+            $reduced = Cloner::clone($reduced);
 
             // gd library does not support color quantization directly therefore the
             // colors are decrease by transforming the image to a palette version

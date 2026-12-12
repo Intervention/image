@@ -62,4 +62,33 @@ final class ReduceColorsModifierTest extends GdTestCase
         $image->modify(new ReduceColorsModifier(1));
         $this->assertColor(255, 0, 0, 255, $image->colorAt(1, 1), 4);
     }
+
+    public function testOpaqueBackgroundColorStaysOpaque(): void
+    {
+        // white is the default background color
+        $image = $this->createTestImageTransparent(4, 4);
+        $image->drawPixel(1, 1, 'fff');
+        $image->drawPixel(2, 2, 'f00');
+        $image->modify(new ReduceColorsModifier(16));
+        $this->assertColor(255, 255, 255, 255, $image->colorAt(1, 1), 4);
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(2, 2), 4);
+        $this->assertTransparency($image->colorAt(0, 0));
+
+        $image = $this->createTestImageTransparent(4, 4);
+        $image->drawPixel(1, 1, '000');
+        $image->drawPixel(2, 2, 'f00');
+        $image->modify(new ReduceColorsModifier(16, background: '000'));
+        $this->assertColor(0, 0, 0, 255, $image->colorAt(1, 1), 4);
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(2, 2), 4);
+        $this->assertTransparency($image->colorAt(0, 0));
+    }
+
+    public function testBlendSemiTransparentColorsAgainstBackground(): void
+    {
+        $image = $this->createTestImageTransparent(4, 4);
+        $image->drawPixel(1, 1, 'rgba(255, 0, 0, .5)');
+        $image->modify(new ReduceColorsModifier(16));
+        $this->assertColor(255, 128, 128, 255, $image->colorAt(1, 1), 4);
+        $this->assertTransparency($image->colorAt(0, 0));
+    }
 }

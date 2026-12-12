@@ -21,4 +21,13 @@ final class WebpEncoderTest extends GdTestCase
         $this->assertMediaType('image/webp', $result);
         $this->assertEquals('image/webp', $result->mimetype());
     }
+
+    public function testEncodeIndexedImage(): void
+    {
+        $image = $this->createTestImage(3, 2)->reduceColors(8);
+        $this->assertFalse(imageistruecolor($image->core()->native()));
+        $result = (new WebpEncoder())->encode($image);
+        $this->assertMediaType('image/webp', $result);
+        $this->assertFalse(imageistruecolor($image->core()->native()));
+    }
 }

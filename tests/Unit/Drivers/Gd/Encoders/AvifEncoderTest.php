@@ -21,4 +21,13 @@ final class AvifEncoderTest extends GdTestCase
         $this->assertMediaType('image/avif', $result);
         $this->assertEquals('image/avif', $result->mimetype());
     }
+
+    public function testEncodeIndexedImage(): void
+    {
+        $image = $this->createTestImage(3, 2)->reduceColors(8);
+        $this->assertFalse(imageistruecolor($image->core()->native()));
+        $result = (new AvifEncoder())->encode($image);
+        $this->assertMediaType('image/avif', $result);
+        $this->assertFalse(imageistruecolor($image->core()->native()));
+    }
 }

@@ -65,6 +65,18 @@ final class SizeTest extends BaseTestCase
         $this->assertEquals(600, $height);
     }
 
+    /**
+     * Numeric strings must not pass the existence check when offsetGet only accepts integer indices.
+     */
+    public function testOffsetExists(): void
+    {
+        $size = new Size(800, 600);
+
+        $this->assertTrue(isset($size[0], $size[1], $size['width'], $size['height']));
+        $this->assertFalse(isset($size['0']));
+        $this->assertNull($size['01'] ?? null);
+    }
+
     public function testCreate(): void
     {
         $size = Size::create(300, 200, new Point(10, 20));

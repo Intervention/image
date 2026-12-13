@@ -46,7 +46,7 @@ class ReduceColorsModifier extends GenericReduceColorsModifier implements Specia
         // pixels of the same color would become transparent as well. With an alpha value
         // just below full opacity it is left over only where nothing was copied.
         if (!$backgroundColor->isTransparent()) {
-            $backgroundColor = $backgroundColor->withTransparency(126 / 127);
+            $backgroundColor = $backgroundColor->withTransparency(.99);
         }
 
         if (!$backgroundColor instanceof RgbColor) {

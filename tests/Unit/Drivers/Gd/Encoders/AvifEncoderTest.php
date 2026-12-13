@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Intervention\Image\Tests\Unit\Drivers\Gd\Encoders;
 
 use Intervention\Image\Drivers\Gd\Encoders\AvifEncoder;
+use Intervention\Image\Exceptions\EncoderException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Intervention\Image\Tests\GdTestCase;
@@ -20,5 +21,13 @@ final class AvifEncoderTest extends GdTestCase
         $result = $encoder->encode($image);
         $this->assertMediaType('image/avif', $result);
         $this->assertEquals('image/avif', $result->mimetype());
+    }
+
+    public function testEncodeIndexed(): void
+    {
+        $image = $this->createTestImage(3, 2)->reduceColors(8);
+        $encoder = new AvifEncoder();
+        $this->expectException(EncoderException::class);
+        $encoder->encode($image);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Intervention\Image\Tests\Unit\Drivers\Gd\Encoders;
 
 use Intervention\Image\Drivers\Gd\Encoders\WebpEncoder;
+use Intervention\Image\Exceptions\EncoderException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Intervention\Image\Tests\GdTestCase;
@@ -20,5 +21,13 @@ final class WebpEncoderTest extends GdTestCase
         $result = $encoder->encode($image);
         $this->assertMediaType('image/webp', $result);
         $this->assertEquals('image/webp', $result->mimetype());
+    }
+
+    public function testEncodeIndexed(): void
+    {
+        $image = $this->createTestImage(3, 2)->reduceColors(8);
+        $encoder = new WebpEncoder();
+        $this->expectException(EncoderException::class);
+        $encoder->encode($image);
     }
 }

@@ -67,10 +67,6 @@ class ReduceColorsModifier extends GenericReduceColorsModifier implements Specia
             // copy original image (colors are limited automatically in the copy process)
             imagecopy($reduced, $frame->native(), 0, 0, 0, 0, $width, $height);
 
-            // turn the marked areas into fully transparent ones, gd builds with
-            // libimagequant ignore any other transparent color
-            $reduced = Cloner::clone($reduced);
-
             // gd library does not support color quantization directly therefore the
             // colors are decrease by transforming the image to a palette version
             imagetruecolortopalette($reduced, true, $this->limit);

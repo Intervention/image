@@ -42,6 +42,13 @@ class ReduceColorsModifier extends GenericReduceColorsModifier implements Specia
         $height = $image->height();
         $backgroundColor = $this->backgroundColor($image);
 
+        // the background color also marks the transparent areas of the image, so opaque
+        // pixels of the same color would become transparent as well. With an alpha value
+        // just below full opacity it is left over only where nothing was copied.
+        if (!$backgroundColor->isTransparent()) {
+            $backgroundColor = $backgroundColor->withTransparency(.99);
+        }
+
         if (!$backgroundColor instanceof RgbColor) {
             throw new ModifierException('Failed to convert background color to RGB color space');
         }

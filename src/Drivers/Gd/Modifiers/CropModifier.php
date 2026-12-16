@@ -69,6 +69,8 @@ class CropModifier extends GenericCropModifier implements SpecializedInterface
         $targetHeight = min($resizeTo->height(), $originalSize->height());
         $targetWidth = $targetWidth < $originalSize->width() ? $targetWidth + $offsetX : $targetWidth;
         $targetHeight = $targetHeight < $originalSize->height() ? $targetHeight + $offsetY : $targetHeight;
+        $targetWidth = min($targetWidth, $originalSize->width());
+        $targetHeight = min($targetHeight, $originalSize->height());
 
         // don't alpha blend for copy operation to keep transparent areas of original image
         imagealphablending($modified, false);

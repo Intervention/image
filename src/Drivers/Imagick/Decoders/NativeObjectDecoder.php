@@ -70,6 +70,10 @@ class NativeObjectDecoder extends SpecializableDecoder implements SpecializedInt
         // incomprehensible for me; could be an imagick bug.
         try {
             if ($input->getImageFormat() !== 'JPEG') {
+                if ($this->ignoresPageGeometry($input)) {
+                    $input->setImagePage($input->getImageWidth(), $input->getImageHeight(), 0, 0);
+                }
+
                 $input = $this->requiresCoalescing($input)
                     ? $input->coalesceImages()
                     : $this->resetVirtualCanvas($input);
@@ -136,6 +140,24 @@ class NativeObjectDecoder extends SpecializableDecoder implements SpecializedInt
         $image->origin()->setMediaType($originalMimeType);
 
         return $image;
+    }
+
+    /**
+     * Determine if the page geometry of the given Imagick object must be
+     * ignored instead of being rendered into the image.
+     *
+     * ImageMagick reads the page geometry of a PNG image from its "oFFs", "caNv"
+     * and "vpAg" chunks, which describe a position that other decoders like GD
+     * ignore. Coalescing would draw the image at this offset onto a canvas of
+     * this size, resulting in a shifted, clipped or enlarged image.
+     *
+     * @throws ImagickException
+     */
+    private function ignoresPageGeometry(Imagick $imagick): bool
+    {
+        // the format can be a PNG variant like PNG8, PNG24 or PNG32, which is
+        // for example set by ImageMagick 7 from the extension of a decoded file
+        return $imagick->getNumberImages() === 1 && str_starts_with($imagick->getImageFormat(), 'PNG');
     }
 
     /**

@@ -62,15 +62,19 @@ final class BinaryImageDecoderTest extends BaseTestCase
     public function testDecodeRendersSingleFrameOntoVirtualCanvas(): void
     {
         $native = new Imagick();
-        $native->newImage(4, 3, new ImagickPixel('rgb(255, 0, 0)'), 'png');
+        $native->newPseudoImage(4, 3, 'gradient:red-blue');
+        $native->setImageFormat('gif');
         $native->setImagePage(10, 8, 2, 1);
 
+        // the canvas color outside of the frame depends on the ImageMagick
+        // version and can be the red of the first row, so the frame is located
+        // by its second (purple) and by both ends of its last (blue) row
         $image = $this->decoder->decode($native->getImageBlob());
         $this->assertEquals(10, $image->width());
         $this->assertEquals(8, $image->height());
-        $this->assertColor(255, 0, 0, 255, $image->colorAt(2, 1));
-        // the canvas color outside of the frame depends on the ImageMagick version
-        $this->assertNotEquals('ff0000', $image->colorAt(0, 0)->toHex());
+        $this->assertColor(128, 0, 128, 255, $image->colorAt(2, 2), tolerance: 1);
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(2, 3));
+        $this->assertColor(0, 0, 255, 255, $image->colorAt(5, 3));
     }
 
     public function testDecodeGif(): void

@@ -38,6 +38,17 @@ final class CropModifierTest extends GdTestCase
         $this->assertTransparency($image->colorAt(460, 16));
     }
 
+    public function testModifyExtendBottomRight(): void
+    {
+        $image = $this->readTestImage('blocks.png');
+        $image = $image->modify(new CropModifier(100, 100, 600, 440, 'ffff00'));
+        $this->assertEquals(100, $image->width());
+        $this->assertEquals(100, $image->height());
+        $this->assertColor(255, 0, 0, 255, $image->colorAt(39, 39));
+        $this->assertColor(255, 255, 0, 255, $image->colorAt(50, 10));
+        $this->assertColor(255, 255, 0, 255, $image->colorAt(10, 50));
+    }
+
     public function testModifySinglePixel(): void
     {
         $image = $this->createTestImage(1, 1);

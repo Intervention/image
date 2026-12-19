@@ -71,6 +71,7 @@ class ColorDataProvider
 
     public static function rgbStringInvalid(): Generator
     {
+        yield ['rgb()'];
         yield ['rgb(2515 0 55)'];
         yield ['rgb(251,0 55)'];
         yield ['rgb(251 0,55)'];
@@ -78,6 +79,8 @@ class ColorDataProvider
         yield ['rgb(251, 0, 5, 5.5)'];
         yield ['rgb(1000%, 0%, 0%)'];
         yield ['rgb(100.%, 0%, 0%)'];
+        yield ['rgb(-10%, 0%, 0%)'];
+        yield ['rgb(-10, 0, 0)'];
     }
 
     public static function rgbHex(): Generator

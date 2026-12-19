@@ -62,6 +62,11 @@ class ColorDataProvider
         yield [['rgb( 255,0,55,20% )'], [255, 0, 55, 51]];
         yield [['rgb( 255 0 55/20% )'], [255, 0, 55, 51]];
         yield [['rgb( 255 0 55/.2 )'], [255, 0, 55, 51]];
+        yield [['rgb(100%, 20%, 0%)'], [255, 51, 0, 255]];
+        yield [['rgb(100%,19.8064%,0.1239483%)'], [255, 51, 0, 255]];
+        yield [['rgb(100% 20% 0%)'], [255, 51, 0, 255]];
+        yield [['rgb(100% 20% 0% / 50%)'], [255, 51, 0, 128]];
+        yield [['rgba(0%, 100%, 21.6%, .2)'], [0, 255, 55, 51]];
     }
 
     public static function rgbStringInvalid(): Generator
@@ -71,6 +76,8 @@ class ColorDataProvider
         yield ['rgb(251 0,55)'];
         yield ['rgb(251, 0, 5.5)'];
         yield ['rgb(251, 0, 5, 5.5)'];
+        yield ['rgb(1000%, 0%, 0%)'];
+        yield ['rgb(100.%, 0%, 0%)'];
     }
 
     public static function rgbHex(): Generator

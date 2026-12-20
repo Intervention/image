@@ -22,6 +22,17 @@ final class TextBlockTest extends BaseTestCase
             EOF);
     }
 
+    public function testMixedLineEndings(): void
+    {
+        $block = new TextBlock("foo\r\nbar\rbaz\n");
+
+        $this->assertSame(4, $block->count());
+        $this->assertSame('foo', (string) $block->line(0));
+        $this->assertSame('bar', (string) $block->line(1));
+        $this->assertSame('baz', (string) $block->line(2));
+        $this->assertSame('', (string) $block->line(3));
+    }
+
     public function testCount(): void
     {
         $this->assertEquals(3, $this->block->count());

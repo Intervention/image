@@ -15,7 +15,7 @@ class TextBlock extends Collection
     {
         parent::__construct(array_map(
             fn(string $line): Line => new Line($line),
-            explode("\n", $text),
+            explode("\n", str_replace(["\r\n", "\r"], "\n", $text)),
         ));
     }
 

@@ -59,13 +59,17 @@ class TextBlock extends Collection
     public function longestLine(): Line
     {
         $lines = $this->lines();
-        usort($lines, function (Line $a, Line $b): int {
-            if ($a->length() === $b->length()) {
-                return 0;
-            }
-            return $a->length() > $b->length() ? -1 : 1;
-        });
+        $longest = $lines[array_key_first($lines)];
+        $maxLength = -1;
 
-        return $lines[0];
+        foreach ($lines as $line) {
+            $length = $line->length();
+            if ($length > $maxLength) {
+                $longest = $line;
+                $maxLength = $length;
+            }
+        }
+
+        return $longest;
     }
 }

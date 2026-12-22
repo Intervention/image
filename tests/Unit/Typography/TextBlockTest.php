@@ -51,6 +51,16 @@ final class TextBlockTest extends BaseTestCase
         $this->assertNull($this->block->line(20));
     }
 
+    public function testLongestLineKeepsFirstMatchWithCustomKeys(): void
+    {
+        $block = new TextBlock("a\nééé\nabc");
+        $first = $block->line(1);
+        $block->setLines(['short' => $block->line(0), 'first' => $first, 'last' => $block->line(2)]);
+
+        $this->assertSame($first, $block->longestLine());
+        $this->assertSame(['short', 'first', 'last'], array_keys($block->lines()));
+    }
+
     public function testLongestLine(): void
     {
         $result = $this->block->longestLine();

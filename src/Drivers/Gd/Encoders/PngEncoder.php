@@ -31,6 +31,9 @@ class PngEncoder extends GenericPngEncoder implements SpecializedInterface
 
         return $this->createEncodedImage(function ($stream) use ($output): void {
             imageinterlace($output, $this->interlaced);
+            if (!$this->alpha) {
+                imagesavealpha($output, false);
+            }
             imagepng($output, $stream, -1);
         }, 'image/png');
     }

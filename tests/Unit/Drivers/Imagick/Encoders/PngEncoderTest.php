@@ -59,6 +59,16 @@ final class PngEncoderTest extends ImagickTestCase
         $this->assertEmpty($imagick->getImageProperty('exif:Artist'));
     }
 
+    public function testEncodeWithoutAlpha(): void
+    {
+        $image = $this->createTestImage(3, 2);
+        $encoder = new PngEncoder(alpha: false);
+        $encoder->setDriver(new Driver());
+        $result = $encoder->encode($image);
+        $this->assertMediaType('image/png', $result);
+        $this->assertEquals('truecolor', $this->pngColorType($result));
+    }
+
     #[DataProvider('indexedDataProvider')]
     public function testEncoderIndexed(ImageInterface $image, PngEncoder $encoder, string $result): void
     {

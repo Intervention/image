@@ -39,6 +39,15 @@ final class PngEncoderTest extends GdTestCase
         $this->assertTrue($this->isInterlacedPng($result));
     }
 
+    public function testEncodeWithoutAlpha(): void
+    {
+        $image = $this->createTestImage(3, 2);
+        $encoder = new PngEncoder(alpha: false);
+        $result = $encoder->encode($image);
+        $this->assertMediaType('image/png', $result);
+        $this->assertEquals('truecolor', $this->pngColorType($result));
+    }
+
     #[DataProvider('indexedDataProvider')]
     public function testEncoderIndexed(ImageInterface $image, PngEncoder $encoder, string $result): void
     {

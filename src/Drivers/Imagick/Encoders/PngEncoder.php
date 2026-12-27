@@ -47,8 +47,14 @@ class PngEncoder extends GenericPngEncoder implements SpecializedInterface
                 $output->setImageFormat('PNG');
             } else {
                 $output = clone $image->core()->native();
-                $output->setFormat('PNG32');
-                $output->setImageFormat('PNG32');
+                if ($this->alpha) {
+                    $output->setFormat('PNG32');
+                    $output->setImageFormat('PNG32');
+                } else {
+                    $output->setImageAlphaChannel(Imagick::ALPHACHANNEL_REMOVE);
+                    $output->setFormat('PNG24');
+                    $output->setImageFormat('PNG24');
+                }
             }
 
             $output->setCompression(Imagick::COMPRESSION_ZIP);

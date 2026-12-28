@@ -15,7 +15,7 @@ class DataUri implements DataUriInterface, JsonSerializable
      * Pattern of data uri scheme.
      */
     protected const string PATTERN = "/^data:(?P<mediaType>\w+\/[-+.\w]+)?" .
-        "(?P<parameters>(;[-\w]+=[-\w]+)*)(?P<base64>;base64)?,(?P<data>.*)/";
+        "(?P<parameters>(;[-\w]+=[-\w]+)*)(?P<base64>;base64)?,(?P<data>.*)/s";
 
     /**
      * Media type of data uri output.
@@ -80,9 +80,15 @@ class DataUri implements DataUriInterface, JsonSerializable
 
         $isBase64Encoded = $matches['base64'] !== '';
 
+        $data = $isBase64Encoded ? base64_decode($matches['data'], strict: true) : rawurldecode($matches['data']);
+
+        if ($data === false) {
+            throw new InvalidArgumentException('Invalid data uri scheme');
+        }
+
         $datauri = new self(
-            data: $isBase64Encoded ? base64_decode($matches['data'], strict: true) : rawurldecode($matches['data']),
-            mediaType: $matches['mediaType'],
+            data: $data,
+            mediaType: $matches['mediaType'] !== '' ? $matches['mediaType'] : null,
             base64: $isBase64Encoded,
         );
 

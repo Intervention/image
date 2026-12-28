@@ -67,6 +67,7 @@ class ColorDataProvider
         yield [['rgb(100% 20% 0%)'], [255, 51, 0, 255]];
         yield [['rgb(100% 20% 0% / 50%)'], [255, 51, 0, 128]];
         yield [['rgba(0%, 100%, 21.6%, .2)'], [0, 255, 55, 51]];
+        yield [['rgb(255 0 55 / 20.5%)'], [255, 0, 55, 52]];
     }
 
     public static function rgbStringInvalid(): Generator
@@ -152,6 +153,7 @@ class ColorDataProvider
         yield [['cmyk(0% 100% 100% 0% / 20%)'], [0, 100, 100, 0, 51]];
         yield [['cmyk(0 100 100 0/0)'], [0, 100, 100, 0, 0]];
         yield [['cmyk(0 100 100 0 / 1)'], [0, 100, 100, 0, 255]];
+        yield [['cmyk(0 100 100 0 / 20.5%)'], [0, 100, 100, 0, 52]];
     }
 
     public static function hslArray(): Generator
@@ -224,6 +226,7 @@ class ColorDataProvider
         yield [['hsl(180deg, 100%, 50%, 20%)'], [180, 100, 50, 51]];
         yield [['hsl(210.6 50% 40.5%)'], [211, 50, 41, 255]];
         yield [['hsl(0.4, 99.9%, 49.5%)'], [0, 100, 50, 255]];
+        yield [['hsl(180 100% 50% / 20.5%)'], [180, 100, 50, 52]];
     }
 
     public static function hsvArray(): Generator
@@ -269,6 +272,7 @@ class ColorDataProvider
         yield [['hsv (360deg 100 50 / .2)'], [360, 100, 50, 51]];
         yield [['hsv(120.8deg 33.7% 66.6%)'], [121, 34, 67, 255]];
         yield [['hsv(359.6, 99.5%, 0.4%)'], [360, 100, 0, 255]];
+        yield [['hsv(180 100% 50% / 20.5%)'], [180, 100, 50, 52]];
     }
 
     public static function oklabArray(): Generator
@@ -333,6 +337,7 @@ class ColorDataProvider
         yield [['oklab(59.69% 100.00% -50% / 20%)'], [.5969, .4, -.2, 51]];
         yield [['oklab (0.54, 0, 0, 20%)'], [.54, 0.0, 0.0, 51]];
         yield [['oklab (0.54 0 0 / 20%)'], [.54, 0.0, 0.0, 51]];
+        yield [['oklab(0.54 0 0 / 20.5%)'], [.54, 0.0, 0.0, 52]];
     }
 
     public static function oklchArray(): Generator
@@ -377,5 +382,6 @@ class ColorDataProvider
         yield [['oklch (50% 0.123 21.57 / 20%)'], [0.5, 0.123, 21.57, 51]];
         yield [['oklch (50%, 0.123, 21.57, 20%)'], [0.5, 0.123, 21.57, 51]];
         yield [['oklch (50%,0.123,21.57,20%)'], [0.5, 0.123, 21.57, 51]];
+        yield [['oklch(50% 0.123 21.57 / 20.5%)'], [0.5, 0.123, 21.57, 52]];
     }
 }

@@ -179,9 +179,10 @@ final class ColorspaceTest extends BaseTestCase
     public function testImportHsvColorLuminanceZero(): void
     {
         $colorspace = new Colorspace();
-        // HSV with saturation=100, value=0 -> luminance=0
+        // HSV with saturation=100, value=0 -> luminance=0, saturation=0 (black)
         $result = $colorspace->importColor(new HsvColor(0, 100, 0));
         $this->assertInstanceOf(HslColor::class, $result);
+        $this->assertEquals(0, $result->channel(Saturation::class)->value());
         $this->assertEquals(0, $result->channel(Luminance::class)->value());
     }
 

@@ -158,8 +158,7 @@ class Colorspace extends AbstractColorspace
 
         // calculate Saturation
         $saturation = match (true) {
-            $luminance === 0.0 => $s,
-            $luminance === 1.0 => 0,
+            $luminance === 0.0, $luminance === 1.0 => 0,
             $luminance < .5 => $s * $v / ($luminance * 2),
             default => $s * $v / (2 - $luminance * 2),
         };

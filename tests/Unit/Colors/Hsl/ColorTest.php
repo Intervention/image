@@ -138,6 +138,12 @@ final class ColorTest extends BaseTestCase
         $color = new Color(0, 0, 1);
         $this->assertTrue($color->isGrayscale());
 
+        $color = new Color(0, 50, 0);
+        $this->assertTrue($color->isGrayscale());
+
+        $color = new Color(0, 50, 100);
+        $this->assertTrue($color->isGrayscale());
+
         $color = new Color(0, 50, 1);
         $this->assertFalse($color->isGrayscale());
 

@@ -72,6 +72,14 @@ class DataUriDataProvider
         ];
 
         yield [
+            "data:,line1\nline2",
+            "line1\nline2",
+        ];
+        yield [
+            "data:;base64,Zm9v\nYmFy",
+            'foobar',
+        ];
+        yield [
             new class () implements Stringable {
                 public function __toString(): string
                 {
@@ -102,6 +110,14 @@ class DataUriDataProvider
         ];
         yield [
             'data;xt;4,SGVsbG8sIFdvcmxkIQ==',
+            InvalidArgumentException::class,
+        ];
+        yield [
+            'data:;base64,!!!',
+            InvalidArgumentException::class,
+        ];
+        yield [
+            'data:text/plain;base64,SGVsbG8*',
             InvalidArgumentException::class,
         ];
     }

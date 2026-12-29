@@ -165,6 +165,6 @@ class Color extends AbstractColor
      */
     public function isGrayscale(): bool
     {
-        return floatval($this->saturation()->value()) === 0.0;
+        return floatval($this->saturation()->value()) === 0.0 || floatval($this->luminance()->value()) === 0.0;
     }
 }

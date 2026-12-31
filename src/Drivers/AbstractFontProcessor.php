@@ -124,17 +124,20 @@ abstract class AbstractFontProcessor implements FontProcessorInterface
 
         $wrapped = [];
         $formattedLine = new Line();
+        $separator = $line->separator();
 
         foreach ($line as $word) {
-            // calculate width of newly formatted line
-            $lineWidth = $this->boxSize(match ($formattedLine->count()) {
+            $text = match ($formattedLine->count()) {
                 0 => $word,
-                default => $formattedLine . ' ' . $word,
-            }, $font)->width();
+                default => $formattedLine . $separator . $word,
+            };
+
+            // calculate width of newly formatted line
+            $lineWidth = $this->boxSize($text, $font)->width();
 
             // decide if word fits on current line or a new line must be created
             if ($line->count() === 1 || $lineWidth <= $font->wrapWidth()) {
-                $formattedLine->add($word);
+                $formattedLine = new Line($text);
             } else {
                 if ($formattedLine->count() !== 0) {
                     $wrapped[] = $formattedLine;

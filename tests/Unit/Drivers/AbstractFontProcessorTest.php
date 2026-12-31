@@ -232,6 +232,20 @@ class AbstractFontProcessorTest extends BaseTestCase
         $this->assertEquals(1, $block->count());
     }
 
+    public function testTextBlockWrapsMixedScripts(): void
+    {
+        $font = (new Font(Resource::create('test.ttf')->path()))->setWrapWidth(60);
+
+        $processor = Mockery::mock(AbstractFontProcessor::class)->makePartial();
+        $processor
+            ->shouldReceive('boxSize')
+            ->andReturnUsing(fn(string $text): Size => new Size(mb_strlen($text) * 10, 10));
+
+        $block = $processor->textBlock('Hello 世界', $font, new Point(0, 0));
+
+        $this->assertEquals(['Hello ', '世界'], array_map(strval(...), $block->lines()));
+    }
+
     public function testNativeFontSize(): void
     {
         $font = (new Font(Resource::create('test.ttf')->path()))->setSize(32);

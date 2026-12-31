@@ -91,6 +91,14 @@ class Line implements IteratorAggregate, Countable, Stringable
     }
 
     /**
+     * Return the separator between the segments of the line.
+     */
+    public function separator(): string
+    {
+        return $this->wordsSeparatedBySpaces(implode("", $this->segments)) ? " " : "";
+    }
+
+    /**
      * Determine if words are separated by spaces in the written language of the given text.
      */
     private function wordsSeparatedBySpaces(string $text): bool
@@ -112,12 +120,6 @@ class Line implements IteratorAggregate, Countable, Stringable
      */
     public function __toString(): string
     {
-        $string = implode("", $this->segments);
-
-        if ($this->wordsSeparatedBySpaces($string)) {
-            return implode(" ", $this->segments);
-        }
-
-        return $string;
+        return implode($this->separator(), $this->segments);
     }
 }

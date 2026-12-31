@@ -199,6 +199,17 @@ class DataUriTest extends BaseTestCase
         $this->assertEquals($resultData, $datauri->data());
     }
 
+    public function testParseParametersWithTokenAndQuotedValues(): void
+    {
+        $datauri = DataUri::parse('data:image/png;name=photo.png;foo=bar+baz;base64,Zm9v');
+        $this->assertEquals('foo', $datauri->data());
+        $this->assertEquals(['name' => 'photo.png', 'foo' => 'bar+baz'], $datauri->parameters());
+
+        $datauri = DataUri::parse('data:image/png;name="photo;v2.png";base64,Zm9v');
+        $this->assertEquals('foo', $datauri->data());
+        $this->assertEquals(['name' => 'photo;v2.png'], $datauri->parameters());
+    }
+
     #[DataProviderExternal(DataUriDataProvider::class, 'invalidDataUris')]
     public function testParseInvalid(string $input, string $exception): void
     {

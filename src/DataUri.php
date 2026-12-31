@@ -14,8 +14,9 @@ class DataUri implements DataUriInterface, JsonSerializable
     /**
      * Pattern of data uri scheme.
      */
-    protected const string PATTERN = "/^data:(?P<mediaType>\w+\/[-+.\w]+)?" .
-        "(?P<parameters>(;[-\w]+=[-\w]+)*)(?P<base64>;base64)?,(?P<data>.*)/s";
+    protected const string PATTERN = '/^data:(?P<mediaType>\w+\/[-+.\w]+)?' .
+        '(?P<parameters>(;[-\w]+=(?:"(?:[^"\\\\]|\\\\.)*"|[-!#$%&\'*+.^_`|~\w]+))*)' .
+        '(?P<base64>;base64)?,(?P<data>.*)/s';
 
     /**
      * Media type of data uri output.
@@ -93,11 +94,21 @@ class DataUri implements DataUriInterface, JsonSerializable
         );
 
         if ($matches['parameters'] !== '') {
-            $parameters = explode(';', $matches['parameters']);
-            $parameters = array_filter($parameters, fn(string $value): bool => $value !== '');
-            $parameters = array_map(fn(string $value): array => explode('=', $value), $parameters);
-            foreach ($parameters as $parameter) {
-                $datauri->setParameter(...$parameter);
+            preg_match_all(
+                '/;([-\w]+)=("(?:[^"\\\\]|\\\\.)*"|[^;]+)/',
+                $matches['parameters'],
+                $parameterMatches,
+                PREG_SET_ORDER,
+            );
+
+            foreach ($parameterMatches as $parameter) {
+                $value = $parameter[2];
+
+                if (str_starts_with($value, '"')) {
+                    $value = (string) preg_replace('/\\\\(.)/s', '$1', substr($value, 1, -1));
+                }
+
+                $datauri->setParameter($parameter[1], $value);
             }
         }
 

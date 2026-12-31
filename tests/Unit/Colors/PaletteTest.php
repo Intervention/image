@@ -170,6 +170,39 @@ class PaletteTest extends BaseTestCase
         $this->assertColor(0, 0, 255, 0, $result[2]);
     }
 
+    public function testFilterKeepsCounts(): void
+    {
+        $palette = new Palette();
+        $palette->addColor(Color::rgb(255, 0, 0), 10);
+        $palette->addColor(Color::rgb(0, 255, 0), 5);
+        $palette->addColor(Color::rgb(0, 0, 255), 90);
+
+        $result = $palette->filter(fn(ColorInterface $color): bool => $color->channel(Red::class)->value() === 0);
+        $this->assertCount(2, $result);
+        $this->assertEquals(5, $result->colorCount(Color::rgb(0, 255, 0)));
+        $this->assertEquals(90, $result->colorCount(Color::rgb(0, 0, 255)));
+        $this->assertEquals(105, $palette->totalCount());
+    }
+
+    public function testMapKeepsCounts(): void
+    {
+        $palette = new Palette();
+        $palette->addColor(Color::rgb(255, 0, 0), 10);
+        $palette->addColor(Color::rgb(0, 255, 0), 5);
+        $palette->addColor(Color::rgb(0, 0, 255), 90);
+
+        // red and green are mapped to the same color
+        $result = $palette->map(
+            fn(ColorInterface $color): ColorInterface => $color->channel(Blue::class)->value() === 255
+                ? $color
+                : Color::rgb(0, 0, 0),
+        );
+        $this->assertCount(2, $result);
+        $this->assertEquals(15, $result->colorCount(Color::rgb(0, 0, 0)));
+        $this->assertEquals(90, $result->colorCount(Color::rgb(0, 0, 255)));
+        $this->assertEquals(105, $palette->totalCount());
+    }
+
     public function testAddColor(): void
     {
         $palette = new Palette();

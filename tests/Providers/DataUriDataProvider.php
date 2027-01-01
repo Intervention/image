@@ -21,6 +21,10 @@ class DataUriDataProvider
             'foo',
         ];
         yield [
+            'data:;base64,',
+            '',
+        ];
+        yield [
             'data:;base64,Zm9v',
             'foo',
         ];
@@ -118,6 +122,10 @@ class DataUriDataProvider
         ];
         yield [
             'data:text/plain;base64,SGVsbG8*',
+            InvalidArgumentException::class,
+        ];
+        yield [
+            'data:text,foobar',
             InvalidArgumentException::class,
         ];
     }

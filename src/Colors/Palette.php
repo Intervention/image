@@ -266,12 +266,15 @@ class Palette implements PaletteInterface
      */
     public function filter(callable $callback): PaletteInterface
     {
-        return new self(
-            array_filter(
-                array_map(fn(Bin $bin): ColorInterface => $bin->color, $this->bins),
-                fn(ColorInterface $color): mixed => $callback($color),
-            ),
-        );
+        $palette = new self();
+
+        foreach ($this->bins as $bin) {
+            if ($callback($bin->color)) {
+                $palette->addColor($bin->color, $bin->count);
+            }
+        }
+
+        return $palette;
     }
 
     /**
@@ -281,12 +284,13 @@ class Palette implements PaletteInterface
      */
     public function map(callable $callback): PaletteInterface
     {
-        return new self(
-            array_map(
-                fn(ColorInterface $color): mixed => $callback($color),
-                array_map(fn(Bin $bin): ColorInterface => $bin->color, $this->bins),
-            ),
-        );
+        $palette = new self();
+
+        foreach ($this->bins as $bin) {
+            $palette->addColor($callback($bin->color), $bin->count);
+        }
+
+        return $palette;
     }
 
     /**

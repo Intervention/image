@@ -18,7 +18,7 @@ class DataUri implements DataUriInterface, JsonSerializable
         "(?P<mediaType>\w+\/[-+.\w]+)?" .
         '(?P<parameters>(?:;[-\w]+=(?:"(?:[^"\\\\]|\\\\.)*"|[^;,"]+))*)' .
         "(?P<base64>;base64)?," .
-        "(?P<data>.*)/s";
+        "(?P<data>.*)/is";
 
     /**
      * Pattern used to extract parameter key/value pairs.

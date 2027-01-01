@@ -21,6 +21,14 @@ class DataUriDataProvider
             'foo',
         ];
         yield [
+            'Data:,foo',
+            'foo',
+        ];
+        yield [
+            'DATA:,foo',
+            'foo',
+        ];
+        yield [
             'data:;base64,',
             '',
         ];

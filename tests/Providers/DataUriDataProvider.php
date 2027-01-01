@@ -84,6 +84,14 @@ class DataUriDataProvider
             'foobar',
         ];
         yield [
+            'data:image/png;name=photo.png;foo=bar+baz;base64,Zm9v',
+            'foo',
+        ];
+        yield [
+            'data:image/png;name="photo;v2.png";base64,Zm9v',
+            'foo',
+        ];
+        yield [
             new class () implements Stringable {
                 public function __toString(): string
                 {

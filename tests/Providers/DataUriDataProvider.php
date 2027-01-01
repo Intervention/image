@@ -43,6 +43,18 @@ class DataUriDataProvider
             'GIF87a',
         ];
         yield [
+            'data:application/vnd.example.test,test',
+            'test',
+        ];
+        yield [
+            'data:application/json;charset=UTF-8,%7Btest%7D',
+            '{test}',
+        ];
+        yield [
+            'data:text/plain;foo="bar baz",foobar',
+            'foobar',
+        ];
+        yield [
             'data:text/vnd-example+xyz;foo=bar;bar-baz=false;base64,R0lGODdh',
             'GIF87a',
         ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Intervention\Image\Tests\Unit\Drivers\Gd;
 
+use Generator;
 use Intervention\Image\Alignment;
 use Intervention\Image\Analyzers\WidthAnalyzer;
 use Intervention\Image\Collection;
@@ -42,8 +43,10 @@ use Intervention\Image\Interfaces\SizeInterface;
 use Intervention\Image\MediaType;
 use Intervention\Image\Modifiers\GrayscaleModifier;
 use Intervention\Image\Tests\GdTestCase;
+use Intervention\Image\Tests\Resource;
 use Intervention\Image\Typography\Font;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('gd')]
@@ -212,6 +215,37 @@ final class ImageTest extends GdTestCase
         $path = __DIR__ . '/tmp.unknown';
         $this->expectException(NotSupportedException::class);
         $this->readTestImage('blue.gif')->save($path);
+    }
+
+    /**
+     * Check that an image read from a file without known file extension keeps its format.
+     */
+    #[DataProvider('unknownFileExtensionDataProvider')]
+    public function testSaveWithoutPathAndKnownFileExtension(string $filename): void
+    {
+        $path = sys_get_temp_dir() . '/intervention_test_' . hrtime(true) . $filename;
+        copy(Resource::create('blue.gif')->path(), $path);
+
+        try {
+            $image = (new Driver())->decodeImage($path)->resize(5, 4);
+            $this->assertSame($image, $image->save());
+
+            $this->assertMediaType('image/gif', file_get_contents($path));
+            $this->assertEquals([5, 4], array_slice(getimagesize($path), 0, 2));
+        } finally {
+            unlink($path);
+        }
+    }
+
+    /**
+     * Provide endings of file names without known file extension.
+     *
+     * @return Generator<array{string}>
+     */
+    public static function unknownFileExtensionDataProvider(): Generator
+    {
+        yield [''];
+        yield ['.tmp'];
     }
 
     public function testSaveUndeterminedPath(): void

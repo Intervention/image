@@ -313,7 +313,16 @@ final class Image implements ImageInterface
             throw new EncoderException('Unable to determine path for saving');
         }
 
-        $path = is_null($path) ? $this->origin()->filePath() : $path;
+        if (is_null($path)) {
+            $path = (string) $this->origin()->filePath();
+
+            // an original file without known file extension, e.g. an uploaded file, keeps its format
+            if (is_null(FileExtension::tryCreate(pathinfo($path, PATHINFO_EXTENSION)))) {
+                $this->encode(new MediaTypeEncoder(null, ...$options))->save($path);
+
+                return $this;
+            }
+        }
 
         try {
             // try to determine encoding format by file extension of the path

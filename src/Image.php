@@ -318,7 +318,7 @@ final class Image implements ImageInterface
         try {
             // try to determine encoding format by file extension of the path
             $encoded = $this->encode(new FilePathEncoder($path, ...$options));
-        } catch (EncoderException) {
+        } catch (InvalidArgumentException | EncoderException) {
             // fallback to encoding format by media type
             $encoded = $this->encode(new MediaTypeEncoder(null, ...$options));
         }

@@ -13,6 +13,13 @@ use Intervention\Image\Image;
 
 abstract class ImagickTestCase extends BaseTestCase
 {
+    public static function readImageFromPath(string $path): Image
+    {
+        return (new Driver())->specializeDecoder(new FilePathImageDecoder())->decode(
+            $path,
+        );
+    }
+
     public static function readTestImage(string $filename = 'test.jpg'): Image
     {
         return (new Driver())->specializeDecoder(new FilePathImageDecoder())->decode(

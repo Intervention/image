@@ -200,7 +200,7 @@ final class ImageTest extends ImagickTestCase
         $this->assertMediaType('image/png', $result);
     }
 
-    public function testSaveAsFormat(): void
+    public function testSave(): void
     {
         $path = __DIR__ . '/tmp.png';
         $result = $this->readTestImage('blue.gif')->save($path);
@@ -210,17 +210,67 @@ final class ImageTest extends ImagickTestCase
         unlink($path);
     }
 
-    public function testSaveFallback(): void
+    public function testSaveWithoutPathFallbackOriginPath(): void
     {
-        $path = __DIR__ . '/tmp.unknown';
-        $this->expectException(NotSupportedException::class);
-        $this->readTestImage('blue.gif')->save($path);
+        $path = __DIR__ . '/tmp.gif';
+        file_put_contents($path, Resource::create('blue.gif')->data());
+        $result = $this->readImageFromPath($path)->save();
+        $this->assertInstanceOf(Image::class, $result);
+        $this->assertFileExists($path);
+        $this->assertMediaType('image/gif', file_get_contents($path));
+        unlink($path);
     }
 
-    public function testSaveUndeterminedPath(): void
+    public function testSaveWithoutPathFallbackOriginMediaType(): void
+    {
+        $path = __DIR__ . '/tmp';
+        file_put_contents($path, Resource::create('blue.gif')->data());
+        $result = $this->readImageFromPath($path)->save();
+        $this->assertInstanceOf(Image::class, $result);
+        $this->assertFileExists($path);
+        $this->assertMediaType('image/gif', file_get_contents($path));
+        unlink($path);
+    }
+
+    public function testSaveWithoutPathFallbackFail(): void
     {
         $this->expectException(EncoderException::class);
-        $this->createTestImage(2, 3)->save();
+        $this->createTestImage(3, 2)->save();
+    }
+
+    public function testSaveInvalidExtension(): void
+    {
+        $this->expectException(NotSupportedException::class);
+        $this->createTestImage(3, 2)->save('tmp/test.txt');
+    }
+
+    public function testSaveNoExtensionFallbackOriginPath(): void
+    {
+        $path = __DIR__ . '/tmp';
+        $result = $this->readTestImage('blue.gif')->save($path);
+        $this->assertInstanceOf(Image::class, $result);
+        $this->assertFileExists($path);
+        $this->assertMediaType('image/gif', file_get_contents($path));
+        unlink($path);
+    }
+
+    public function testSaveNoExtensionFallbackOriginMediaType(): void
+    {
+        $path = __DIR__ . '/tmp';
+        $sourcePath = __DIR__ . '/source';
+        file_put_contents($sourcePath, Resource::create('blue.gif')->data());
+        $result = $this->readImageFromPath($sourcePath)->save($path);
+        $this->assertInstanceOf(Image::class, $result);
+        $this->assertFileExists($path);
+        $this->assertMediaType('image/gif', file_get_contents($path));
+        unlink($path);
+        unlink($sourcePath);
+    }
+
+    public function testSaveNoExtensionFallbackFail(): void
+    {
+        $this->expectException(NotSupportedException::class);
+        $this->createTestImage(3, 2)->save('tmp/test');
     }
 
     public function testWidthHeightSize(): void

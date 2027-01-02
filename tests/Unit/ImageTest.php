@@ -599,6 +599,7 @@ final class ImageTest extends BaseTestCase
             $result = $image->save($path);
             $this->assertInstanceOf(ImageInterface::class, $result);
             $this->assertFileExists($path);
+            $this->assertMediaType('image/png', file_get_contents($path));
         } finally {
             if (is_file($path)) {
                 unlink($path);
